@@ -301,7 +301,7 @@ body.light-mode .review-body p:first-of-type::first-letter {
 /* ---------- Phones ---------- */
 @media screen and (max-width: 768px) {
     .book-list {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
         gap: 28px 18px !important;
     }
 
