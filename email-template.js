@@ -26,7 +26,8 @@ function escapeHtml(value) {
 //   button           { label, url } gold button (optional)
 //   noteHtml         small grey text under the button (optional, safe HTML)
 //   unsubscribeLink  when given, the footer shows an Unsubscribe button
-function renderEmail({ theme = 'dark', siteUrl, preheader, heading, bodyHtml, button, noteHtml, unsubscribeLink }) {
+//   footerHtml       replaces the footer text (optional, safe HTML)
+function renderEmail({ theme = 'dark', siteUrl, preheader, heading, bodyHtml, button, noteHtml, unsubscribeLink, footerHtml }) {
     const c = THEMES[theme] || THEMES.dark;
     const siteLink = `<a href="${escapeHtml(siteUrl)}" style="color: ${c.muted}; text-decoration: underline;">bluebound-ink.com</a>`;
     const buttonHtml = button ? `
@@ -37,7 +38,8 @@ function renderEmail({ theme = 'dark', siteUrl, preheader, heading, bodyHtml, bu
     const noteRow = noteHtml ? `
                 <tr><td class="bb-pad" style="padding: 18px 40px 0 40px; text-align: center; font-family: ${SERIF}; font-size: 15px; line-height: 1.6; color: ${c.muted};">${noteHtml}</td></tr>` : '';
 
-    const unsubscribeHtml = unsubscribeLink ? `
+    const unsubscribeHtml = footerHtml ? `
+                    <p style="margin: 0;">${footerHtml}</p>` : unsubscribeLink ? `
                     <p style="margin: 0 0 14px 0;">You are receiving this because you subscribed on ${siteLink}.</p>
                     <a href="${escapeHtml(unsubscribeLink)}" style="display: inline-block; border: 1px solid ${c.muted}; color: ${c.muted}; padding: 8px 18px; border-radius: 6px; text-decoration: none; font-family: ${SANS}; font-size: 12px; letter-spacing: 0.05em;">Unsubscribe</a>` : `
                     <p style="margin: 0;">You are receiving this because someone used this address on ${siteLink}.</p>`;

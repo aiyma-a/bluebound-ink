@@ -5,7 +5,7 @@ const nodemailer = require('nodemailer');
 const cors = require('cors');
 const rateLimit = require('express-rate-limit');
 const helmet = require('helmet');
-const { renderEmail } = require('./email-template');
+const { renderEmail, escapeHtml } = require('./email-template');
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
@@ -81,6 +81,20 @@ if (!isCloudRun) {
     }, express.static(__dirname, { dotfiles: 'ignore' }));
 }
 
+// The email I get when a reader recommends a book. Everything they typed is escaped.
+function recommendationEmail(bookInfo, comment, tag) {
+  const note = comment
+    ? `<p style="margin: 22px 0 0 0; font-style: italic;">&ldquo;${escapeHtml(comment).replace(/\r?\n/g, '<br>')}&rdquo;</p>`
+    : '';
+  return renderEmail({
+    siteUrl: process.env.SITE_URL || 'https://bluebound-ink.com',
+    preheader: bookInfo,
+    heading: 'A new book recommendation',
+    bodyHtml: `<p style="margin: 0; font-size: 26px; line-height: 1.35;">${escapeHtml(bookInfo)}</p><p style="margin: 10px 0 0 0; color: #d4af37; font-size: 16px;">#${escapeHtml(tag)}</p>${note}`,
+    footerHtml: 'Sent from the Mail Note box on your website.'
+  });
+}
+
 app.post('/api/recommendations', formLimiter, async (req, res) => {
   const { bookInfo, comment, tag } = req.body;
 
@@ -104,7 +118,8 @@ app.post('/api/recommendations', formLimiter, async (req, res) => {
     from: '"Bluebound Ink Reader" <bluebound.ink@gmail.com>',
     to: 'bluebound.ink@gmail.com',
     subject: `New Book Recommendation [${cleanTag}]`,
-    text: `You received a new recommendation!\n\nTag: #${cleanTag}\nBook: ${bookInfo}\nNotes: ${comment || 'N/A'}`
+    text: `You received a new recommendation!\n\nTag: #${cleanTag}\nBook: ${bookInfo}\nNotes: ${comment || 'N/A'}`,
+    html: recommendationEmail(bookInfo, comment, cleanTag)
   };
 
   try {
