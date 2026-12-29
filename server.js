@@ -166,12 +166,40 @@ async function findByToken(token) {
     return snapshot.empty ? null : snapshot.docs[0];
 }
 
+// Returns true if a confirmed subscriber was removed
 async function removeByEmail(email) {
     // New entries use the address as their id; older ones may only have it as a field
-    await subscribers.doc(email).delete();
+    const byId = await subscribers.doc(email).get();
     const older = await subscribers.where('email', '==', email).get();
+    const wasSubscribed = [byId, ...older.docs].some(doc => doc.exists !== false && doc.data() && isConfirmed(doc.data()));
+    await subscribers.doc(email).delete();
     await Promise.all(older.docs.map(doc => doc.ref.delete()));
     console.log('Unsubscribe by address requested');
+    return wasSubscribed;
+}
+
+async function sendGoodbye(email) {
+    const siteUrl = SITE_URL;
+    try {
+        await transporter.sendMail({
+            from: { name: 'Bluebound Ink', address: process.env.EMAIL_USER },
+            to: email,
+            subject: "You're unsubscribed from Bluebound Ink",
+            text: `Your address has been removed from the Bluebound Ink list. You will not get more emails.\n\nIf this was not you, you can subscribe again: ${siteUrl}`,
+            html: renderEmail({
+                siteUrl,
+                preheader: 'Your address has been removed from the list.',
+                heading: "You're unsubscribed",
+                bodyHtml: '<p style="margin: 0;">Your address has been removed from the list, and you will not get more emails from Bluebound Ink. Thank you for reading along.</p>',
+                button: { label: 'SUBSCRIBE AGAIN', url: siteUrl },
+                noteHtml: 'If you did not ask for this, you can subscribe again at any time.',
+                footerHtml: 'This is the last email you will get from the list.'
+            })
+        });
+    } catch (error) {
+        // The address is already removed; a failed goodbye must not look like a failed unsubscribe
+        console.error('Goodbye email error:', error);
+    }
 }
 
 app.post('/api/subscribe', formLimiter, async (req, res) => {
@@ -323,7 +351,8 @@ app.post('/api/unsubscribe', linkLimiter, async (req, res) => {
             if (typeof email !== 'string' || email.length > 254 || !/^[^\s@/]+@[^\s@/]+\.[^\s@/]+$/.test(email.trim())) {
                 return res.status(400).json({ success: false, status: 'bad-email' });
             }
-            await removeByEmail(normalizeEmail(email));
+            const address = normalizeEmail(email);
+            if (await removeByEmail(address)) await sendGoodbye(address);
             // Same answer whether or not it was on the list, so nobody can check who subscribes
             return res.json({ success: true });
         }
@@ -332,9 +361,10 @@ app.post('/api/unsubscribe', linkLimiter, async (req, res) => {
         if (!doc) {
             return res.status(400).json({ success: false, status: 'invalid' });
         }
-        const removedEmail = doc.data().email;
+        const removed = doc.data();
         await doc.ref.delete();
-        console.log(`Subscriber removed: ${removedEmail}`);
+        console.log(`Subscriber removed: ${removed.email}`);
+        if (removed.email && isConfirmed(removed)) await sendGoodbye(removed.email);
         return res.json({ success: true });
     } catch (error) {
         console.error("Unsubscribe Error:", error);
