@@ -55,7 +55,11 @@ window.API_BASE = window.location.hostname.endsWith('bluebound-ink.com')
     const footer = document.getElementById('site-footer');
     if (footer) {
         const year = new Date().getFullYear();
-        const quickLinks = [{ href: '/index.html', label: 'Home' }, ...NAV_LINKS]
+        const quickLinks = [
+            { href: '/index.html', label: 'Home' },
+            { href: '/about.html', label: 'About' },
+            { href: '/subscribe/unsubscribe.html', label: 'Unsubscribe' },
+        ]
             .map(link => `<li><a href="${link.href}">${link.label}</a></li>`)
             .join('');
 

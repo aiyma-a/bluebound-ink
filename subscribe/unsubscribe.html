@@ -79,7 +79,10 @@
             box.querySelector('p').textContent = text;
         }
 
-        if (!/^[a-f0-9]{48}$/.test(token)) {
+        if (!token) {
+            // Opened from the footer link: only the link in an email knows who the reader is
+            show('Unsubscribe from Bluebound Ink', 'Open any email from Bluebound Ink and click the Unsubscribe button at the bottom. It removes your address from the list.');
+        } else if (!/^[a-f0-9]{48}$/.test(token)) {
             show('This link does not work', 'It may be old, or you already used it. Please subscribe again at the bottom of this page.');
         } else {
             button.addEventListener('click', async () => {
