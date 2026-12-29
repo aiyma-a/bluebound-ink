@@ -107,6 +107,24 @@
             color: #e6c567;
         }
 
+        /* Solid colours for the envelope box, so it never shows the page through it */
+        body {
+            --envelope-bg: #1b2440;
+            --envelope-text: #f3ebd9;
+            --envelope-border: #d4af37;
+            --envelope-placeholder: #b9b2a2;
+            --envelope-field: #0f172a;
+            --envelope-shadow: 0 30px 70px rgba(0, 0, 0, 0.6);
+        }
+
+        body.light-mode {
+            --envelope-bg: #fffdf7;
+            --envelope-text: #2c2925;
+            --envelope-border: #8a6508;
+            --envelope-placeholder: #6f685c;
+            --envelope-field: #f4efe2;
+        }
+
         /* -------------------------------------------------------------
            OBVIOUS SIDE-PULL ENVELOPE / BOX POPUP
         ------------------------------------------------------------- */
@@ -312,13 +330,14 @@
 
         .mail-drawer .recommendation-form input, 
         .mail-drawer .recommendation-form textarea {
-            padding: 8px 0;
-            border: none;
-            border-bottom: 1px solid var(--border-color);
-            background-color: transparent;
+            box-sizing: border-box;
+            padding: 10px 12px;
+            border: 1px solid var(--envelope-placeholder);
+            border-radius: 6px;
+            background-color: var(--envelope-field);
             color: var(--envelope-text);
-            font-size: 1rem;
-            font-family: "Cormorant Garamond", Georgia, serif;
+            font-size: 1.15rem;
+            font-family: Georgia, serif;
             transition: border-color 0.2s ease;
             width: 100%;
         }
@@ -326,7 +345,8 @@
         .mail-drawer .recommendation-form input:focus, 
         .mail-drawer .recommendation-form textarea:focus {
             outline: none;
-            border-bottom-color: var(--gold-date);
+            border-color: var(--envelope-border);
+            box-shadow: 0 0 0 2px var(--envelope-border);
         }
 
         .mail-drawer .recommendation-form input::placeholder, 
