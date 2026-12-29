@@ -368,6 +368,30 @@
         .mail-drawer .recommendation-form button[type="submit"]:hover {
             opacity: 0.88;
         }
+        /* Thank-you note shown after a recommendation is sent */
+        .mail-drawer .rec-thanks {
+            text-align: center;
+            padding: 24px 0 8px;
+            outline: none;
+        }
+
+        .mail-drawer .rec-thanks h3 {
+            color: var(--gold-date);
+            font-size: 1.6rem;
+            margin: 0 0 8px;
+        }
+
+        .mail-drawer .rec-thanks p {
+            margin: 0 0 20px;
+        }
+
+        .mail-drawer .rec-thanks button {
+            margin: 0 auto;
+        }
+
+        .mail-drawer [hidden] {
+            display: none !important;
+        }
         /* Phones: move the Mail Note tab to the bottom so it does not cover text or buttons */
         @media screen and (max-width: 768px) {
             .mail-trigger-tab {
@@ -450,6 +474,12 @@
                     <p id="rec-form-message" class="form-message" style="margin: 0; font-size: 0.8rem; text-align: center; width: 100%;"></p>
                 </div>
             </form>
+
+            <div class="rec-thanks" id="recThanks" role="status" tabindex="-1" hidden>
+                <h3>Thank you! ✦</h3>
+                <p>Your recommendation has been sent. It's in my reading pile now.</p>
+                <button type="button" class="tag-chip" id="recAgainBtn">Recommend another</button>
+            </div>
         </div>
     </aside>
 
@@ -502,7 +532,19 @@
             drawerOverlay.classList.add('active');
         }
 
+        // Swap between the form and the thank-you note
+        const recForm = document.getElementById('recommendation-form');
+        const recThanks = document.getElementById('recThanks');
+
+        function showThanks(sent) {
+            recForm.hidden = sent;
+            document.getElementById('tagContainer').hidden = sent;
+            recThanks.hidden = !sent;
+        }
+
         function closeDrawer() {
+            // Next time the drawer opens, show the empty form again
+            if (!recThanks.hidden) showThanks(false);
             mailDrawer.classList.remove('open');
             drawerOverlay.classList.remove('active');
         }
@@ -510,6 +552,8 @@
         openDrawerBtn.addEventListener('click', openDrawer);
         closeDrawerBtn.addEventListener('click', closeDrawer);
         drawerOverlay.addEventListener('click', closeDrawer);
+
+        document.getElementById('recAgainBtn').addEventListener('click', () => showThanks(false));
 
         // Tag Handling
         let activeTag = 'general';
@@ -568,6 +612,11 @@
                 tag: finalTag
             };
 
+            // Stop double clicks while the note is on its way
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Sending...';
+
             try {
                 const res = await fetch(window.API_BASE + '/api/recommendations', {
                     method: 'POST',
@@ -576,14 +625,11 @@
                 });
 
                 if (res.ok) {
-                    messageEl.textContent = "Sent!";
-                    messageEl.style.color = "var(--gold-date)";
+                    messageEl.textContent = "";
                     document.getElementById('recommendation-form').reset();
                     customTagInput.classList.remove('visible');
-                    setTimeout(() => {
-                        closeDrawer();
-                        messageEl.textContent = "";
-                    }, 1500);
+                    showThanks(true);
+                    recThanks.focus();
                 } else {
                     const data = await res.json();
                     messageEl.textContent = data.error || "Error submitting.";
@@ -592,6 +638,9 @@
             } catch (err) {
                 messageEl.textContent = "Error submitting.";
                 messageEl.style.color = "#d32f2f";
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Drop Note ✦';
             }
         });
     </script>
