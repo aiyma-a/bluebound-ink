@@ -71,7 +71,7 @@ function buildEmail(review, unsubscribeLink) {
         siteUrl: SITE_URL,
         preheader: review.teaser,
         heading: review.title,
-        bodyHtml: `${review.image ? `<p style="margin: 0 0 18px 0;"><img src="${escapeHtml(review.image)}" alt="" width="160" style="display: block; border-radius: 6px;"></p>` : ''}<p style="margin: 0 0 14px 0; font-size: 14px; color: #b9b3a6;">${escapeHtml(review.description)}</p><p style="margin: 0;">${escapeHtml(review.teaser)}</p>`,
+        bodyHtml: `${review.image ? `<p style="margin: 0 0 18px 0;"><img src="${escapeHtml(review.image)}" alt="" width="200" style="display: block; margin: 0 auto; border-radius: 8px;"></p>` : ''}<p style="margin: 0 0 14px 0; font-size: 15px; color: #b9b3a6;">${escapeHtml(review.description)}</p><p style="margin: 0;">${escapeHtml(review.teaser)}</p>`,
         button: { label: 'READ THE REVIEW', url: review.url },
         unsubscribeLink
     });
