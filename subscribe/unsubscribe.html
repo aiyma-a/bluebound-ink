@@ -45,6 +45,24 @@
         .action-button[disabled] { opacity: 0.6; cursor: default; }
         .action-button.quiet { background: transparent; color: inherit; border: 1px solid currentColor; }
 
+        .unsubscribe-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .unsubscribe-form input {
+            flex: 1 1 260px;
+            max-width: 360px;
+            box-sizing: border-box;
+            padding: 12px;
+            border: 1px solid currentColor;
+            border-radius: 6px;
+            background: transparent;
+            color: inherit;
+            font: inherit;
+        }
+
         .status-message a {
             color: var(--gold-date);
         }
@@ -79,9 +97,39 @@
             box.querySelector('p').textContent = text;
         }
 
+        // Without an email link, the reader types their address
+        function showEmailForm() {
+            show('Unsubscribe from Bluebound Ink', 'Enter your email address to remove it from the list.',
+                '<form id="unsubscribe-form" class="unsubscribe-form">' +
+                '<input type="email" id="unsubscribe-email" placeholder="Your email address" aria-label="Email address" required>' +
+                '<button class="action-button" type="submit">UNSUBSCRIBE</button></form>' +
+                '<p id="unsubscribe-message" role="status"></p>');
+
+            document.getElementById('unsubscribe-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const submit = e.target.querySelector('button');
+                const message = document.getElementById('unsubscribe-message');
+                submit.disabled = true;
+                message.textContent = '';
+                try {
+                    const response = await fetch(window.API_BASE + '/api/unsubscribe', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ email: document.getElementById('unsubscribe-email').value })
+                    });
+                    const data = await response.json();
+                    if (!data.success) throw new Error('failed');
+                    show("You're unsubscribed", 'That address will not get more emails from Bluebound Ink.', '<p>Changed your mind? You can subscribe again at the bottom of this page.</p>');
+                } catch (error) {
+                    submit.disabled = false;
+                    message.textContent = 'Something went wrong. Please try again in a few minutes, or use the Unsubscribe button in any of our emails.';
+                }
+            });
+        }
+
         if (!token) {
             // Opened from the footer link: only the link in an email knows who the reader is
-            show('Unsubscribe from Bluebound Ink', 'Open any email from Bluebound Ink and click the Unsubscribe button at the bottom. It removes your address from the list.');
+            showEmailForm();
         } else if (!/^[a-f0-9]{48}$/.test(token)) {
             show('This link does not work', 'It may be old, or you already used it. Please subscribe again at the bottom of this page.');
         } else {

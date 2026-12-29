@@ -166,6 +166,14 @@ async function findByToken(token) {
     return snapshot.empty ? null : snapshot.docs[0];
 }
 
+async function removeByEmail(email) {
+    // New entries use the address as their id; older ones may only have it as a field
+    await subscribers.doc(email).delete();
+    const older = await subscribers.where('email', '==', email).get();
+    await Promise.all(older.docs.map(doc => doc.ref.delete()));
+    console.log('Unsubscribe by address requested');
+}
+
 app.post('/api/subscribe', formLimiter, async (req, res) => {
     try {
         const { email } = req.body;
@@ -309,6 +317,17 @@ app.post('/api/confirm', linkLimiter, async (req, res) => {
 // Also used by the mail provider's one-click Unsubscribe (token in the address, form body ignored)
 app.post('/api/unsubscribe', linkLimiter, async (req, res) => {
     try {
+        // The website form sends only an email address
+        if (!req.query.token && req.body && req.body.email !== undefined) {
+            const { email } = req.body;
+            if (typeof email !== 'string' || email.length > 254 || !/^[^\s@/]+@[^\s@/]+\.[^\s@/]+$/.test(email.trim())) {
+                return res.status(400).json({ success: false, status: 'bad-email' });
+            }
+            await removeByEmail(normalizeEmail(email));
+            // Same answer whether or not it was on the list, so nobody can check who subscribes
+            return res.json({ success: true });
+        }
+
         const doc = await findByToken(req.query.token || (req.body && req.body.token));
         if (!doc) {
             return res.status(400).json({ success: false, status: 'invalid' });
