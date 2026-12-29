@@ -1,4 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#151c30"/>
-  <text x="31" y="47" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-size="46" font-style="italic" font-weight="600" fill="#ece3d0">B<tspan fill="#d4af37">I</tspan></text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="10" y="9" width="44" height="13" rx="3" fill="#1e3a8a"/><rect x="5" y="26" width="48" height="13" rx="3" fill="#1e3a8a"/><rect x="12" y="43" width="47" height="13" rx="3" fill="#1e3a8a"/><path d="M17 9 V22 M45 26 V39 M19 43 V56" stroke="#ffffff" stroke-width="3"/></svg>
